@@ -1,0 +1,147 @@
+{
+  "id": "model-log",
+  "name": "Model Log",
+  "description": "Records per-turn model tokens, prompt-cache usage, latency, errors, estimated cost, and official provider billing/balance snapshots with per-session context breakdown and i18n.",
+  "version": "0.0.1",
+  "categories": [
+    "infrastructure"
+  ],
+  "activation": {
+    "onStartup": true
+  },
+  "cliCommands": [
+    {
+      "name": "model-log",
+      "description": "Inspect recorded model usage, cache, latency, and cost",
+      "hasSubcommands": true
+    }
+  ],
+  "commandAliases": [
+    {
+      "name": "model-log",
+      "kind": "runtime-slash",
+      "cliCommand": "model-log"
+    }
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "logDir": {
+        "type": "string",
+        "description": "Directory for JSONL logs. Defaults to <openclaw-state-dir>/model-log."
+      },
+      "retentionDays": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Delete daily log files older than this many days. 0 keeps logs forever. Default: 90."
+      },
+      "trackCalls": {
+        "type": "boolean",
+        "description": "Also record one entry per provider model call (timing, TTFB, outcome, bytes). Default: true."
+      },
+      "capturePromptText": {
+        "type": "boolean",
+        "description": "Store a short prompt preview with each turn. Off by default so conversation text never lands in the log. Default: false."
+      },
+      "promptPreviewChars": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2000,
+        "description": "Maximum prompt preview length when capturePromptText is enabled. Default: 120."
+      },
+      "pricing": {
+        "type": "object",
+        "description": "Per-model price overrides in USD per 1M tokens. Keys are 'provider/model' or a bare model id.",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "type": "number",
+              "minimum": 0
+            },
+            "output": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cacheRead": {
+              "type": "number",
+              "minimum": 0
+            },
+            "cacheWrite": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "charsPerToken": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 16,
+        "description": "Characters-per-token used to estimate context composition before scaling to real prompt tokens. Default: 4."
+      },
+      "language": {
+        "type": "string",
+        "enum": [
+          "en",
+          "zh-CN",
+          "zh-TW"
+        ],
+        "description": "Default output language. Default: en."
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "USD",
+          "CNY",
+          "TWD",
+          "HKD",
+          "EUR",
+          "JPY",
+          "GBP"
+        ],
+        "description": "Default display currency for cost estimates. Records stay USD. Default: USD."
+      },
+      "currencyRates": {
+        "type": "object",
+        "description": "Display exchange rates in units per 1 USD. Overrides built-in approximate rates.",
+        "additionalProperties": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "billing": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Official provider billing/balance refresh. Balance APIs use the provider's existing credentials; OpenAI/Anthropic cost reports require OPENAI_ADMIN_KEY / ANTHROPIC_ADMIN_KEY.",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Refresh official billing snapshots in the Gateway. Default: true."
+          },
+          "refreshMinutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1440,
+            "description": "Background refresh interval in minutes; 0 disables periodic refresh. Default: 30."
+          },
+          "timeoutMs": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 60000,
+            "description": "HTTP timeout for billing APIs. Default: 8000."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Extra provider ids to probe even when not in models.providers."
+          }
+        }
+      }
+    }
+  }
+}

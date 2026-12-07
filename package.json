@@ -1,0 +1,63 @@
+{
+  "name": "openclaw-model-log",
+  "version": "0.0.1",
+  "description": "OpenClaw plugin for per-turn model usage, context composition, cost estimates, and official provider billing/balance snapshots, with i18n and selectable currency",
+  "type": "module",
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "src",
+    "scripts",
+    "openclaw.plugin.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "openclaw",
+    "openclaw-plugin",
+    "observability",
+    "tokens",
+    "cost",
+    "cache",
+    "i18n",
+    "currency",
+    "context"
+  ],
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "openclaw": {
+    "id": "model-log",
+    "extensions": [
+      "./index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.11.5",
+      "minGatewayVersion": "2026.11.5"
+    },
+    "build": {
+      "openclawVersion": "2026.11.5",
+      "pluginSdkVersion": "2026.11.5"
+    }
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.11.5"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "lint": "openclaw plugins lint --root .",
+    "reload": "openclaw plugins reload model-log",
+    "doctor": "openclaw model-log doctor",
+    "dev": "node scripts/dev.mjs",
+    "dev:once": "node scripts/dev.mjs --once"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DuRunzhe/openclaw-model-log.git"
+  },
+  "homepage": "https://github.com/DuRunzhe/openclaw-model-log#readme",
+  "bugs": {
+    "url": "https://github.com/DuRunzhe/openclaw-model-log/issues"
+  }
+}
